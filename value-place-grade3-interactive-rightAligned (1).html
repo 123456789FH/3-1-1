@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تدريب تفاعلي — القيمة المنزلية (صف ثالث)</title>
+<style>
+:root{
+  --bg:#fff7fb;
+  --card:#ffffff;
+  --ink:#1f2937;
+  --muted:#6b7280;
+  --primary:#8b5cf6;      /* بنفسجي */
+  --correctBlue:#3b82f6;  /* أزرق للصحيح */
+  --wrong:#ef4444;        /* أحمر للخطأ */
+  --shadow:0 12px 28px rgba(0,0,0,.10);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system,"Noto Naskh Arabic","Noto Sans Arabic", "Cairo", Tahoma, Arial, sans-serif;
+  color:var(--ink);
+  background:
+      radial-gradient(900px 400px at 110% -20%, #e9d5ff 20%, transparent 60%),
+      radial-gradient(900px 400px at -10% 120%, #d1fae5 15%, transparent 60%),
+      var(--bg);
+}
+/* زخارف رياضية شفافة على الخلفية */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.06;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><g fill="%231f2937" font-family="sans-serif" font-weight="700"><text x="20" y="40" font-size="36">+</text><text x="90" y="40" font-size="36">−</text><text x="150" y="40" font-size="36">×</text><text x="20" y="110" font-size="36">÷</text><text x="90" y="110" font-size="36">=</text><text x="150" y="110" font-size="36">٪</text><text x="20" y="180" font-size="36">≤</text><text x="90" y="180" font-size="36">≥</text><text x="150" y="180" font-size="36">√</text></g></svg>');
+  background-size:200px 200px;
+}
+.container{max-width:880px;margin-inline:auto;padding:16px; position:relative; z-index:1;}
+.header{
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(6px);
+  padding:10px 12px;border-radius:16px;margin-bottom:14px;border:1px solid #eee;
+}
+.brand{display:flex;gap:12px;align-items:center}
+.logo-img{width:96px;height:96px;object-fit:contain;border-radius:12px;box-shadow:var(--shadow);background:#fff}
+.title{font-weight:800}
+.badge{font-size:12px;color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+.progress{flex:1;height:10px;background:#eee;border-radius:999px;overflow:hidden}
+.progress > div{height:100%;background:linear-gradient(90deg,#a78bfa,#34d399);width:0%}
+
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;margin:12px 0;border:1px solid #f1f5f9;
+}
+.qtext{font-size:20px;line-height:1.6;margin-bottom:12px}
+/* محاذاة العناصر للنص يمينًا */
+.card,.qtext{ text-align:right }
+p,.muted,.cert-body,.cert-row{ text-align:right }
+.opts{display:grid;gap:10px}
+.opt{
+  border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;
+  background:#fafafa;cursor:pointer;display:flex;align-items:center;gap:10px;
+  transition:transform .08s ease, background .2s ease, border-color .2s ease;
+  user-select:none;flex-direction:row-reverse; /* دائرة الاختيار على اليمين */ 
+}
+.opt span{flex:1; text-align:right}
+.opt:hover{transform:translateY(-1px)}
+.opt input{accent-color:var(--primary);width:20px;height:20px;margin:0}
+.opt.correct{border-color:var(--correctBlue);background:#eff6ff}
+.opt.wrong{border-color:var(--wrong);background:#fef2f2}
+.opt.correct-now{border-color:var(--correctBlue);background:#eff6ff}
+.opt.wrong-now{border-color:var(--wrong);background:#fdecec}
+.nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.btn{
+  border:0;border-radius:14px;background:var(--primary);color:#fff;padding:12px 18px;font-weight:700;
+  box-shadow:var(--shadow);cursor:pointer;min-width:120px
+}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted);font-size:13px}
+
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+
+/* شهادة الإنجاز */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);
+  display:none;align-items:center;justify-content:center;padding:12px;z-index:50
+}
+.modal.show{display:flex}
+.certificate{
+  width:min(820px,95vw); background:#fff; border-radius:22px;padding:26px; box-shadow:0 30px 60px rgba(0,0,0,.25);
+  border:6px solid transparent;
+  background-image: linear-gradient(#fff,#fff), conic-gradient(#a78bfa,#34d399,#fde68a,#a78bfa);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.certificate h2{margin-top:0;margin-bottom:6px;font-size:28px; text-align:right}
+.cert-body{line-height:1.9;font-size:18px}
+.cert-row{display:flex;gap:12px;align-items:center;margin:12px 0}
+.cert-row input{
+  flex:1;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;font-size:16px
+}
+.print{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+
+/* أشكال النموذج (مكعبات القيمة المنزلية) */
+.model{display:flex;align-items:flex-end;gap:10px;margin-top:6px;margin-bottom:10px;direction:ltr}
+.one,.hundred,.thousand{
+  display:inline-block; background:#60a5fa;
+  border:2px solid #1d4ed8; border-radius:4px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);
+}
+.one{width:16px;height:16px}
+.hundred{width:60px;height:60px;background-image:linear-gradient(transparent 15px, rgba(0,0,0,.08) 15px),
+  linear-gradient(90deg, transparent 15px, rgba(0,0,0,.08) 15px);
+  background-size:15px 15px, 15px 15px}
+.thousand{width:64px;height:74px; background-image:
+  linear-gradient(transparent 8px,rgba(255,255,255,.25) 8px),
+  linear-gradient(90deg,transparent 8px,rgba(255,255,255,.25) 8px),
+  linear-gradient(#60a5fa,#2563eb);
+  background-size:10px 10px,10px 10px,100% 100%}
+
+.hidden{display:none}
+
+/* احتفال بسيط */
+.confetti-piece{
+  position:fixed; top:-12px; width:8px; height:12px; opacity:.9;
+  animation:fall 3.2s linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(100vh) rotate(540deg); opacity:1}
+}
+
+.trophy{display:block;width:min(140px,30vw);margin:8px auto 6px auto}
+
+/* شعار الشهادة — أكبر */
+.brand-logo{display:block;margin:12px auto 8px auto;width:min(380px,60vw);height:auto}
+
+/* إعداد الطباعة: صفحة واحدة (أفقية) للشهادة فقط */
+@page{size:A4 landscape; margin:1cm}
+@media print{
+  html,body{width:100%;height:100%;margin:0!important;padding:0!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body *{visibility:hidden !important}
+  #certModal,#certModal *{visibility:visible !important}
+  #certModal{position:static !important;inset:auto !important;display:block !important;padding:0 !important;background:#fff !important}
+  .certificate{width:100vw !important;height:100vh !important;border:none !important;border-radius:0 !important;box-shadow:none !important;background:#fff !important;padding:2.2cm 2cm !important;page-break-inside:avoid}
+  .print,.print *{display:none !important;visibility:hidden !important}
+  .header,.footer,.nav,.card,.progress,.badge{display:none !important}
+  .brand-logo{width:420px !important;height:auto !important;margin:0 auto 10px auto !important}
+  body::before{display:none !important}
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <img class="logo-img" src="https://d.top4top.io/p_35209x7gh1.png" alt="الشعار" />
+        <div>
+          <div class="title">تدريب تفاعلي — القيمة المنزلية</div>
+          <div class="muted">الصف الثالث الابتدائي</div>
+        </div>
+      </div>
+      <span class="badge" id="badge">0 / 5</span>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="nav">
+      <button class="btn" id="prevBtn">السابق</button>
+      <div class="muted">اختر الإجابة، ثم اضغط التالي</div>
+      <button class="btn" id="nextBtn">التالي</button>
+    </div>
+
+    <div class="footer">
+      تصميم وبرمجة: <strong>أ/ فاطمة هزازي</strong> — <span>ملتقى معلمي ومعلمات الرياضيات</span>
+    </div>
+  </div>
+
+  <!-- شهادة -->
+  <div class="modal" id="certModal" role="dialog" aria-modal="true">
+    <div class="certificate">
+      <img class="brand-logo" src="https://d.top4top.io/p_35209x7gh1.png" alt="الشعار" />
+      <div class="trophy" aria-hidden="true"><svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y="0" x2="1" y="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M20 18h88v22c0 20-20 36-44 36S20 60 20 40V18z" fill="url(#g)" stroke="#d97706" stroke-width="3" /><path d="M20 22c-10 0-12 8-12 14 0 10 9 20 22 22" fill="none" stroke="#d97706" stroke-width="4"/><path d="M108 22c10 0 12 8 12 14 0 10-9 20-22 22" fill="none" stroke="#d97706" stroke-width="4"/><rect x="50" y="78" width="28" height="8" rx="2" fill="#d97706"/><rect x="40" y="86" width="48" height="12" rx="3" fill="url(#g)" stroke="#d97706" stroke-width="3"/><rect x="32" y="98" width="64" height="14" rx="3" fill="#fcd34d" stroke="#d97706" stroke-width="3"/><circle cx="64" cy="40" r="14" fill="#fff59d" opacity=".35"/></svg></div>
+      <h2>شهادة إنجاز</h2>
+      <div class="cert-body">
+        <p>نبارك لكِ إتمام تدريب <b>القيمة المنزلية</b> بنسبة <b id="finalPct">0%</b>.</p>
+        <div class="cert-row">
+          <label for="student" class="muted">اسم الطالبة / الطالب:</label>
+          <input id="student" placeholder="اكتبي الاسم هنا">
+        </div>
+        <div class="cert-row">
+          <div class="muted">التاريخ: <span id="today"></span></div>
+          <div class="muted">النتيجة: <span id="finalScore"></span> من <span id="totalQ"></span></div>
+        </div>
+      </div>
+      <div class="print">
+        <button class="btn" onclick="window.print()">🖨️ طباعة</button>
+        <button class="btn" onclick="closeCert()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// بيانات الأسئلة
+const QUESTIONS = [
+  {
+    id:1,
+    text:`اكتبي/اكتب بالصّيغة القياسية العدد الذي يمثله هذا النموذج:`,
+    note:`لا توجد عشرات في النموذج ⟵ إذن رقم العشرات <b>٠</b>، فيكون العدد ١٢٠٣.`,
+    model:`
+      <div class="model" aria-label="نموذج: ألف واحد + مئتان + ثلاثة آحاد">
+        <span class="thousand" title="ألف"></span>
+        <span class="hundred" title="مئة"></span>
+        <span class="hundred" title="مئة"></span>
+        <span class="one" title="واحد"></span>
+        <span class="one" title="واحد"></span>
+        <span class="one" title="واحد"></span>
+      </div>`,
+    options:[
+      {t:"١٣٠٢", correct:false},
+      {t:"١٠٣٣", correct:false},
+      {t:"١٢٠٣", correct:true},
+      {t:"١٣٣٠", correct:false},
+    ]
+  },
+  {
+    id:2,
+    text:`يفكّر عمر في عددٍ رقم آحاده <b>٢</b>، ورقم مئاته ثلاثة أمثال رقم آحاده، ورقم عشراته <b>٠</b>. فما هذا العدد؟`,
+    options:[
+      {t:"٦٠٢", correct:true},
+      {t:"٩٠٢", correct:false},
+      {t:"٢٠٦", correct:false},
+      {t:"٢٠٩", correct:false},
+    ]
+  },
+  {
+    id:3,
+    text:`ما أكبر مبلغ من المال يمكن تكوينه من الأرقام <b>٣، ٢، ٩، ٧</b> بدون تكرار؟ (اختَر الأكبر بين الخيارات)`,
+    options:[
+      {t:"٧٩٣٢", correct:false},
+      {t:"٩٧٣٢", correct:true},
+      {t:"٧٣٢٩", correct:false},
+      {t:"٢٧٩٣", correct:false},
+    ],
+  },
+  {
+    id:4,
+    text:`الشيك يكتب بالأرقام والكلمات. إذا كانت قيمته <b>١ + ٦٠ + ٧٠٠٠</b> فما هي الصيغة اللفظية لقيمة الشيك؟`,
+    options:[
+      {t:"سبعة آلاف و واحد و ستون", correct:true},
+      {t:"سبعة آلاف و ست مئة و عشرة", correct:false},
+      {t:"سبعة آلاف و مئة و ستون", correct:false},
+      {t:"سبعة آلاف و ستة عشر", correct:false},
+    ]
+  },
+  {
+    id:5,
+    text:`أحرز <b>جاسم ٦٩٦١</b> نقطة، و <b>سعيد ٦٠٣٨</b> نقطة، و <b>علي ٢٦١٥</b> نقطة. ما ترتيبهم من الأصغر إلى الأكبر؟`,
+    options:[
+      {t:"جاسم، سعيد، علي", correct:false},
+      {t:"علي، جاسم، سعيد", correct:false},
+      {t:"علي، سعيد، جاسم", correct:true},
+      {t:"سعيد، علي، جاسم", correct:false},
+    ]
+  }
+];
+
+// عناصر DOM
+const quiz = document.getElementById('quiz');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const badge = document.getElementById('badge');
+const bar = document.getElementById('bar');
+
+let current = 0;                       // مؤشر السؤال الحالي
+let answers = Array(QUESTIONS.length).fill(null);  // حفظ اختيارات الطالبة
+let attemptIndex = 1;                     // رقم المحاولة الحالية (1..2)
+const attemptsAllowed = 2;
+let hasCelebrated = false; // للاحتفال عند ظهور الشهادة
+
+function renderQuestion(index){
+  const q = QUESTIONS[index];
+  badge.textContent = `${index+1} / ${QUESTIONS.length} • المحاولة ${attemptIndex}/${attemptsAllowed}`;
+  bar.style.width = `${(index)/QUESTIONS.length*100}%`;
+  const opts = q.options.map((o,i)=>{
+    const id = `q${q.id}_o${i}`;
+    return `
+      <label class="opt" for="${id}">
+        <input type="radio" name="q${q.id}" id="${id}" ${answers[index]===i?'checked':''} data-idx="${i}" />
+        <span>${o.t}</span>
+      </label>`
+  }).join('');
+
+  quiz.innerHTML = `
+    <div class="card">
+      <div class="qtext">${q.text}</div>
+      ${q.model ? q.model : ''}
+      <div class="opts" role="listbox">${opts}</div>
+      ${q.note? `<div class="muted" style="margin-top:8px">${q.note}</div>`:''}
+    </div>
+  `;
+  updateButtons();
+  // ربط أحداث
+  quiz.querySelectorAll('input[type=radio]').forEach(r=>{
+    r.addEventListener('change', (e)=>{
+      answers[index] = Number(e.target.dataset.idx);
+      // تغذية راجعة فورية: أزرق للصحيح، أحمر للخطأ
+      const i = Number(e.target.dataset.idx);
+      quiz.querySelectorAll('.opt').forEach(el=>el.classList.remove('correct-now','wrong-now'));
+      if(QUESTIONS[index].options[i].correct){
+        e.target.closest('.opt').classList.add('correct-now');
+      }else{
+        e.target.closest('.opt').classList.add('wrong-now');
+      }
+      updateButtons();
+    });
+  });
+}
+
+function updateButtons(){
+  prevBtn.disabled = current===0;
+  const picked = answers[current]!==null;
+  nextBtn.disabled = !picked;
+  nextBtn.textContent = current === QUESTIONS.length-1 ? 'إنهاء' : 'التالي';
+}
+prevBtn.onclick = ()=>{
+  if(current>0){ current--; renderQuestion(current);}
+};
+nextBtn.onclick = ()=>{
+  if(answers[current]===null) return;
+  if(current < QUESTIONS.length-1){
+    current++; renderQuestion(current);
+  }else{
+    finishQuiz();
+  }
+};
+
+function finishQuiz(){
+  // حساب النتيجة
+  let correct = 0;
+  QUESTIONS.forEach((q,qi)=>{ if(q.options[answers[qi]].correct) correct++; });
+
+  const pct = Math.round((correct/QUESTIONS.length)*100);
+  bar.style.width = '100%';
+  badge.textContent = `النتيجة: ${correct} / ${QUESTIONS.length}`;
+
+  // إظهار التغذية الراجعة
+  const review = QUESTIONS.map((q,qi)=>{
+    const user = answers[qi];
+    return `
+      <div class="card">
+        <div class="qtext">س${qi+1}. ${q.text}</div>
+        ${q.model? q.model:''}
+        <div class="opts">
+          ${q.options.map((o,oi)=>{
+            let cls = 'opt';
+            if(oi===user && o.correct) cls+=' correct';
+            else if(oi===user && !o.correct) cls+=' wrong';
+            else if(o.correct) cls+=' correct';
+            return `<div class="${cls}"><input type="radio" disabled ${oi===user?'checked':''}> <span>${o.t}</span></div>`
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const canRetry = attemptIndex < attemptsAllowed && pct < 80;
+  quiz.innerHTML = `
+    <div class="card">
+      <div class="qtext">${pct>=80?'أحسنتِ!':'انتهت المحاولة '+attemptIndex+'.'} نتيجتك <b>${pct}%</b> (${correct} من ${QUESTIONS.length}).</div>
+      <div class="muted">${canRetry? 'يمكنك محاولة أخرى واحدة فقط.':'إن كنتِ لم تحققي 80% وليس لديك محاولات متبقية، راجعي الحلول وأعيدي المذاكرة.'}</div>
+    </div>
+    ${review}
+    <div style="display:flex; gap:10px; justify-content:center; margin:16px 0">
+      ${canRetry?'<button class="btn" onclick="restart()">إعادة المحاولة</button>':''}
+      ${pct>=80?'<button class="btn" onclick="openCert('+correct+')">الحصول على الشهادة</button>':''}
+    </div>
+  `;
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  if(pct>=80){ /* الاحتفال عند فتح الشهادة */ }
+}
+
+function restart(){
+  attemptIndex++;
+  current = 0; answers = Array(QUESTIONS.length).fill(null);
+  hasCelebrated = false;
+  prevBtn.style.display = ''; nextBtn.style.display='';
+  renderQuestion(current);
+}
+
+// شهادة الإنجاز
+function openCert(correct){
+  document.getElementById('certModal').classList.add('show');
+  if(!hasCelebrated){ celebrate(180); hasCelebrated = true; }
+  document.getElementById('finalScore').textContent = correct;
+  document.getElementById('totalQ').textContent = QUESTIONS.length;
+  document.getElementById('finalPct').textContent = Math.round(correct/QUESTIONS.length*100) + '%';
+  document.getElementById('today').textContent = new Date().toLocaleDateString('ar-SA');
+}
+function closeCert(){
+  document.getElementById('certModal').classList.remove('show');
+}
+
+// احتفال بسيط (قصاصات ورق)
+function celebrate(n=120){
+  const colors = ['#a78bfa','#34d399','#60a5fa','#f59e0b','#ef4444','#10b981','#f472b6'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'confetti-piece';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay = (Math.random()*1.2)+'s';
+    d.style.transform = 'rotate('+ (Math.random()*360)+'deg)';
+    d.style.zIndex = 9999;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 3800);
+  }
+}
+
+renderQuestion(current);
+</script>
+</body>
+</html>
